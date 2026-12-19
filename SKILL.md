@@ -1,6 +1,7 @@
 ---
 name: video-shot-breakdown
 description: "適用於使用者要讓多模態 AI（不限廠商，例如 Gemini、Claude、Codex 等能讀影片或圖片的模型）拆解動畫或電影片段，做成可交給 AI 生圖、生片與音效工具的復刻分鏡腳本時：依分析模型的輸入能力（原生影片、影格圖片、影格加音訊文字）產出或優化拆鏡提示詞套件，包含採樣與分批設定、時間碼燒錄、影格與 3x3 聯絡表擷取、切鏡偵測前處理、全片總表 Prompt A 與逐批拆解 Prompt B；執行本 skill 的 agent 本身能讀影格且使用者提供影片時，也可依同一套規則直接拆解。另可審查既有拆鏡提示詞並改寫。觸發語如「幫我拆鏡復刻這段動畫」「影片拆鏡提示詞」「優化我的分鏡拆解 prompt」「把電影鏡頭拆成 3x3 分鏡和生成提示詞」「video shot breakdown」。不適用：直接撰寫 Seedance、MiniMax H3 等影片生成提示詞、一般影片摘要、下載影片、生成圖片或影片，以及規避平台對版權角色或真人肖像的限制。成功輸出：可直接貼上的 Prompt A 與 Prompt B、依輸入模式的設定與前處理指令、分批計畫與已知限制，或直接執行時的總表與逐批拆解檔。"
+license: MIT
 metadata: {"author":"Oberon Hsiao","version":"2026.12.19.3","language":"zh-TW","category":"prompt-engineering","domain":"video-understanding","short-description":"模型中立的動畫與電影拆鏡復刻套件：依輸入能力產出 Prompt A、Prompt B、前處理與分批計畫。"}
 ---
 

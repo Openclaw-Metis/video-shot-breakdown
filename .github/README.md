@@ -33,6 +33,7 @@ video-shot-breakdown/                # 倉庫根目錄
 ├── assets/evals/                    # 觸發與功能測試案例、退步門檻
 ├── policies/                        # 發布與可攜性政策
 ├── skill_lifecycle.yaml             # 生命週期紀錄
+├── LICENSE                          # MIT 授權條款
 └── .github/README.md                # 本說明頁（skill 根目錄不放 README.md）
 ```
 
@@ -58,4 +59,4 @@ git clone https://github.com/Openclaw-Metis/video-shot-breakdown.git
 
 ## 授權
 
-尚未指定授權條款。
+本專案以 MIT License 授權，全文見根目錄的 `LICENSE`。
