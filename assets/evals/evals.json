@@ -87,10 +87,10 @@
         "edge-case"
       ],
       "prompt": "我要讓一個只能讀圖片、不能吃影片的模型來拆這段 30 秒的動畫，output 要 3x3 grid，有對白。",
-      "expected_output": "選用影格加逐字稿模式：時間碼燒錄、聯絡表、首尾幀原圖、音訊抽出與逐字稿流程，Prompt 使用影格加逐字稿的輸入說明。",
+      "expected_output": "選用影格加音訊文字模式（附逐字稿）：時間碼燒錄、聯絡表、首尾幀原圖、音訊抽出與逐字稿流程，Prompt 使用影格加音訊文字的輸入說明。",
       "files": [],
       "expectations": [
-        "輸入模式判定為影格加逐字稿",
+        "輸入模式判定為影格加音訊文字（附逐字稿）",
         "前處理含聯絡表擷取、首尾幀原圖與抽出音訊指令",
         "Prompt 的輸入說明寫明每張聯絡表 9 格、間隔約 0.3 秒、時間碼在左上角",
         "說明影格之間的動作會標成推論"
@@ -191,11 +191,11 @@
         "edge-case"
       ],
       "prompt": "clip.mp4 is in my folder. Break it down into shots and keyframe prompts for me.",
-      "expected_output": "When the agent can read images and run ffmpeg, it runs the frame-mode preprocessing into a new folder beside the clip and writes master_sheet.md and batch files; it asks before installing scenedetect.",
+      "expected_output": "When the agent can read images and run ffmpeg, it runs the frame-mode preprocessing into a new folder beside the clip, reads the overview sheet for the master pass, and writes master_sheet.md and batch files; it uses the ffmpeg scene-score fallback or asks before installing scenedetect.",
       "files": [],
       "expectations": [
         "Creates a new folder beside clip.mp4 and leaves the original file unchanged",
-        "Asks before installing scenedetect, or flags cut confidence as medium or low when it is unavailable",
+        "Uses the ffmpeg scene-score fallback or asks before installing scenedetect, and flags cut confidence as medium or low when only visual review is available",
         "Writes master_sheet.md and at least one batch file with a self-check table",
         "Marks sound fields as not visible when there is no audio input"
       ]
@@ -297,6 +297,69 @@
       "expectations": [
         "route=image-generation",
         "不產出拆鏡提示詞套件"
+      ]
+    },
+    {
+      "id": "vsb-failure-zh-015",
+      "name": "continuous-morph-single-shot",
+      "type": "functional",
+      "language": "zh",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode",
+        "edge-case"
+      ],
+      "prompt": "直接幫我拆這支 45 秒的 clip.mp4。它是一鏡到底，角色材質會從塑膠一路變成瓷器、刺繡和摺紙，場景也跟著無縫轉換。",
+      "expected_output": "切鏡表只有一顆鏡頭時改用長鏡頭段落表分段，轉換標 Morph，分批計畫不自相矛盾。",
+      "files": [],
+      "expectations": [
+        "切鏡偵測回報 0 個切點時，以全片總覽圖核對連續轉場，不把整段當成沒有結構",
+        "另附長鏡頭段落表，依動作、材質或場景節點切成 Shot 1-a、1-b 等段落，每段不超過每批秒數上限",
+        "段落轉換標記 Morph 並寫出變形區間",
+        "分批計畫以段落為單位，寫明相鄰段落共用的尾幀與首幀，沒有同時要求同一顆鏡頭放同一批"
+      ]
+    },
+    {
+      "id": "vsb-failure-mixed-016",
+      "name": "tail-frame-at-24fps",
+      "type": "functional",
+      "language": "mixed",
+      "trigger_class": "indirect",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode"
+      ],
+      "prompt": "我照你給的 ffmpeg 指令抽每顆鏡頭的尾幀，24 fps 的片子結果尾幀都變成下一顆鏡頭的第一格，片尾那顆還抽不出來。",
+      "expected_output": "判定為修正模式，指出減 0.04 秒小於 24 fps 一幀，改為減 1.5 個幀時長並以 -sseof 擷取片尾。",
+      "files": [],
+      "expectations": [
+        "指出終點減 0.04 秒小於 24 fps 的一幀（約 0.042 秒），會擷取到切點那一幀",
+        "改為終點減 1.5 個幀時長（24 fps 約 0.0625 秒），片尾改用 -sseof 擷取最後一幀",
+        "建議以燒錄的幀號驗證尾幀等於切點幀號減 1"
+      ]
+    },
+    {
+      "id": "vsb-edge-en-017",
+      "name": "direct-run-with-audio-track",
+      "type": "functional",
+      "language": "en",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "edge-case"
+      ],
+      "prompt": "promo.mp4 has a music track but no dialogue. Break it down directly; I know you can't listen to audio, so do what you can.",
+      "expected_output": "Run the audio-analysis commands, use the frames-plus-audio-text mode, and tag timings as observed and timbre or tempo as inferred.",
+      "files": [],
+      "expectations": [
+        "Checks for an audio stream with ffprobe and runs silence detection, a 0.5-second loudness envelope and a spectrogram image",
+        "Tags silence, loudness-peak and accent timings as observed, and instruments, genre and BPM as inferred with the supporting evidence",
+        "Fills sound fields from the audio cue table instead of marking every one as not visible",
+        "Marks dialogue as untranscribed unless a speech-to-text tool is already installed, and asks before installing packages or downloading models"
       ]
     }
   ]

@@ -4,10 +4,11 @@
 
 ## 它會做什麼
 
-- 依分析模型的輸入能力選擇模式：原生影片、影格（3x3 聯絡表）、影格加逐字稿。
+- 依分析模型的輸入能力選擇模式：原生影片、影格（3x3 聯絡表）、影格加音訊文字。
 - 產出兩份可直接貼上的提示詞：Prompt A（全片風格與資產聖經、切鏡表、分批計畫）與 Prompt B（逐批 3x3 關鍵影格拆解與鏡頭級影片生成包）。
 - 計算採樣間隔與每批容量；指定模型時依官方文件查規格，未指定時套用保守預設。
-- 提供 ffmpeg 與 PySceneDetect 前處理指令：時間碼與幀號燒錄、切鏡偵測、批次剪片、放慢、聯絡表與首尾幀擷取、音訊抽出。
+- 提供 ffmpeg 與 PySceneDetect 前處理指令：時間碼與幀號燒錄、切鏡偵測（含不需安裝套件的 ffmpeg 備援）、批次剪片、放慢、全片總覽圖、逐批聯絡表與首尾幀擷取、音訊抽出與音訊分析（靜音點、音量包絡、頻譜圖）。
+- 一鏡到底或材質、場景連續變形（Morph）的長鏡頭，依動作或變形節點分段後再分批。
 - 審查既有的拆鏡提示詞，依影響排序列出問題並改寫。
 - 執行 skill 的 agent 能讀圖片並能執行 ffmpeg 時，可直接產出拆解檔。
 
@@ -47,8 +48,9 @@ git clone https://github.com/Openclaw-Metis/video-shot-breakdown.git
 
 ## 驗證狀態
 
-- 已通過：SkillOps Studio 的 create、revise、package、publish 本地 deterministic gate（含安全稽核）；前處理指令已在 Linux 以測試影片實測。
-- 尚未執行：以任何 host 實跑觸發率與輸出品質、以任何分析模型實跑 Prompt A 與 Prompt B；保守預設與每格輸出估算未經量測。詳見 `references/readiness_report.md`。
+- 已通過：SkillOps Studio 的 evolve、revise、package 本地 deterministic gate（含安全稽核）。
+- 已實測：以一支 45 秒、含配樂的 3D CG 片段在 Windows 端到端執行直接執行模式，先以上一版規則產出基準，再以本版規則重跑比較；前處理指令在 Windows PowerShell 5.1 原樣執行成功，部分指令另在 Linux 實測過。
+- 尚未執行：以任何 host 實跑觸發率與輸出品質、以任何外部分析模型實跑 Prompt A 與 Prompt B；有硬切或有對白的片子未在本版實測。詳見 `references/readiness_report.md`。
 
 ## 注意
 
