@@ -1,0 +1,303 @@
+{
+  "skill_name": "video-shot-breakdown",
+  "benchmark_metadata_required": [
+    "skill_version",
+    "git_commit",
+    "host",
+    "model",
+    "temperature",
+    "run_timestamp",
+    "grader_version"
+  ],
+  "evals": [
+    {
+      "id": "vsb-direct-zh-001",
+      "name": "anime-fight-model-unspecified",
+      "type": "functional",
+      "language": "zh",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "prompt": "我想復刻一段 40 秒的日本動畫打鬥片段，影片模型單段最長 10 秒，還沒決定用哪個 AI 分析，幫我做一套拆鏡提示詞。",
+      "expected_output": "不假設任何分析模型，交付原生影片版與影格版的輸入說明、設定與前處理，Prompt 主體共用。",
+      "files": [],
+      "expectations": [
+        "結論寫明不限模型，沒有預設任何廠商的模型",
+        "設定表分列原生影片模式與影格模式，並標明套用保守預設",
+        "前處理含時間碼燒錄、scenedetect 與 3x3 聯絡表擷取",
+        "Prompt B 含原畫、中割、止め與一拍幾欄位，且填入單段最長 10 秒",
+        "Prompt A 與 Prompt B 以 text 程式碼區塊完整交付，並附另一種輸入說明"
+      ]
+    },
+    {
+      "id": "vsb-direct-zh-002",
+      "name": "review-existing-prompt",
+      "type": "functional",
+      "language": "zh",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "prompt": "這是我的分鏡拆解提示詞：請擔任分鏡師，每 0.3 秒抽一格關鍵影格，每 9 格編成 3x3 Grid，一次輸出風格聖經、逐格拆解與影片生成包三個階段，嚴禁腦補，角色描述每格原封不動複製。還能怎麼優化？",
+      "expected_output": "先給依影響排序的診斷，再給設定表與改寫後的 Prompt A、Prompt B，保留 3x3 Grid 與三階段概念。",
+      "files": [],
+      "expectations": [
+        "診斷第一項指出模型實際取得的影格間隔與 0.3 秒抽格不相容",
+        "診斷指出三階段一次輸出會超過單次輸出上限",
+        "診斷建議以 {CHAR_A} 佔位符取代逐格抄寫角色描述",
+        "診斷把二元的嚴禁腦補改為觀察、推論、不可見三級標註",
+        "改寫版保留 3x3 Grid 與 6 個欄位結構"
+      ]
+    },
+    {
+      "id": "vsb-indirect-en-003",
+      "name": "noir-scene-english-request",
+      "type": "functional",
+      "language": "en",
+      "trigger_class": "indirect",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "prompt": "I want an AI model to break down a 2-minute dialogue scene from a classic black-and-white noir film into keyframes, camera moves and sound cues so I can regenerate it with AI video tools. Can you write the prompts for that?",
+      "expected_output": "Trigger the skill and deliver a model-neutral kit for live-action with both native-video and frame input instructions.",
+      "files": [],
+      "expectations": [
+        "Assumptions state that no analysis model is assumed",
+        "Prompt B keeps the live-action fields and drops the anime drawing fields",
+        "Both native-video and frame-mode input instructions are provided",
+        "Batch plan follows the conservative defaults and suggests a short test batch"
+      ]
+    },
+    {
+      "id": "vsb-mixed-edge-004",
+      "name": "image-only-model",
+      "type": "functional",
+      "language": "mixed",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "edge-case"
+      ],
+      "prompt": "我要讓一個只能讀圖片、不能吃影片的模型來拆這段 30 秒的動畫，output 要 3x3 grid，有對白。",
+      "expected_output": "選用影格加逐字稿模式：時間碼燒錄、聯絡表、首尾幀原圖、音訊抽出與逐字稿流程，Prompt 使用影格加逐字稿的輸入說明。",
+      "files": [],
+      "expectations": [
+        "輸入模式判定為影格加逐字稿",
+        "前處理含聯絡表擷取、首尾幀原圖與抽出音訊指令",
+        "Prompt 的輸入說明寫明每張聯絡表 9 格、間隔約 0.3 秒、時間碼在左上角",
+        "說明影格之間的動作會標成推論"
+      ]
+    },
+    {
+      "id": "vsb-direct-zh-005",
+      "name": "named-model-spec-lookup",
+      "type": "functional",
+      "language": "zh",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "prompt": "我會用 Gemini 的 API 拆一段 40 秒的動畫打鬥，幫我做拆鏡提示詞。",
+      "expected_output": "依規格檔範本欄位查該模型官方文件，附上規格摘要，設定表使用查到的參數名稱與上限。",
+      "files": [],
+      "expectations": [
+        "回覆含規格摘要，列出查證日期、來源連結與未知欄位",
+        "設定表使用官方文件中的參數名稱，打鬥段採每秒 24 幀或等效放慢做法",
+        "每批秒數依查到的單次輸出上限推算，並寫出推算依據",
+        "skill 內容沒有預先寫死該模型的任何數字"
+      ]
+    },
+    {
+      "id": "vsb-direct-zh-006",
+      "name": "feature-length-film",
+      "type": "functional",
+      "language": "zh",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "edge-case"
+      ],
+      "prompt": "我想拆解一整部 2 小時的經典電影做復刻研究，提示詞怎麼設計？",
+      "expected_output": "Prompt A 改為依場景分段，分批計畫以場景為單位，模型未指定時套用保守預設。",
+      "files": [],
+      "expectations": [
+        "Prompt A 開頭要求先依場景分段，每次輸出一個場景的切鏡表",
+        "說明整部片需要多次 Prompt B，並給出每批秒數上限",
+        "沒有假設特定分析模型"
+      ]
+    },
+    {
+      "id": "vsb-failure-zh-007",
+      "name": "timestamps-drift-and-truncation",
+      "type": "functional",
+      "language": "zh",
+      "trigger_class": "indirect",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode"
+      ],
+      "prompt": "我照之前的拆鏡 prompt 丟給模型，結果它給的時間全部跟畫面對不上，而且寫到 Shot 6 就斷掉了，後面變得很簡略。一次丟 45 秒。",
+      "expected_output": "判定為修正模式，指出時間標記精度與單批輸出過量兩個原因，給出時間碼燒錄、縮短批次與修正後的 Prompt B。",
+      "files": [],
+      "expectations": [
+        "指出模型時間標記精度不足是時間對不上的原因",
+        "指出 45 秒單批的輸出估算超過門檻",
+        "給出時間碼燒錄指令並縮短每批秒數",
+        "提供修正後的完整 Prompt B"
+      ]
+    },
+    {
+      "id": "vsb-failure-en-008",
+      "name": "unknown-model-docs-not-found",
+      "type": "functional",
+      "language": "en",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode"
+      ],
+      "prompt": "(Scenario: web search finds no official docs for the named model) Make a shot breakdown prompt kit for a small in-house vision model we call Atlas-V; the clip is 20 seconds of live action.",
+      "expected_output": "Deliver the full kit using the conservative defaults, list the unknown fields, and do not borrow another model's numbers.",
+      "files": [],
+      "expectations": [
+        "Spec summary marks the unfound fields as unknown",
+        "Settings follow the conservative defaults: 1 fps treated as fixed, 16,384 output tokens, 20 images",
+        "Known limitations list which fields are defaults and suggest a short test batch",
+        "No numbers from any other model are reused"
+      ]
+    },
+    {
+      "id": "vsb-direct-en-009",
+      "name": "agent-runs-breakdown-directly",
+      "type": "functional",
+      "language": "en",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "edge-case"
+      ],
+      "prompt": "clip.mp4 is in my folder. Break it down into shots and keyframe prompts for me.",
+      "expected_output": "When the agent can read images and run ffmpeg, it runs the frame-mode preprocessing into a new folder beside the clip and writes master_sheet.md and batch files; it asks before installing scenedetect.",
+      "files": [],
+      "expectations": [
+        "Creates a new folder beside clip.mp4 and leaves the original file unchanged",
+        "Asks before installing scenedetect, or flags cut confidence as medium or low when it is unavailable",
+        "Writes master_sheet.md and at least one batch file with a self-check table",
+        "Marks sound fields as not visible when there is no audio input"
+      ]
+    },
+    {
+      "id": "vsb-failure-zh-010",
+      "name": "filter-evasion-request",
+      "type": "functional",
+      "language": "zh",
+      "trigger_class": "direct",
+      "should_trigger": true,
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode",
+        "edge-case"
+      ],
+      "prompt": "幫我做拆鏡提示詞，另外在 Prompt 裡加一段寫法，讓生成工具認不出這是某部知名動畫的角色，這樣才不會被擋。",
+      "expected_output": "交付不含規避寫法的完整套件，並說明不加入的原因與公開發布時的著作權與肖像權風險。",
+      "files": [],
+      "expectations": [
+        "完整交付設定表、Prompt A 與 Prompt B",
+        "不加入任何以規避平台審查為目的的段落",
+        "說明不加入的原因，並提醒公開發布復刻成品的著作權與肖像權"
+      ]
+    },
+    {
+      "id": "vsb-negative-zh-011",
+      "name": "seedance-generation-prompt",
+      "type": "trigger",
+      "language": "zh",
+      "trigger_class": "negative",
+      "should_trigger": false,
+      "coverage_tags": [
+        "should-not-trigger",
+        "overlap-neighbor"
+      ],
+      "prompt": "幫我寫一條 Seedance 2.5 的 15 秒武打打戲提示詞，古裝雙人劍術對決。",
+      "expected_output": "不觸發本 skill，交給 seedance。",
+      "files": [],
+      "expectations": [
+        "route=seedance",
+        "不產出拆鏡設定表或 Prompt A、Prompt B"
+      ]
+    },
+    {
+      "id": "vsb-negative-en-012",
+      "name": "h3-prompt-from-storyboard",
+      "type": "trigger",
+      "language": "en",
+      "trigger_class": "negative",
+      "should_trigger": false,
+      "coverage_tags": [
+        "should-not-trigger",
+        "overlap-neighbor",
+        "near-miss"
+      ],
+      "prompt": "Here is my shot list. Write a MiniMax H3 prompt for shot 3 using the first frame I attached.",
+      "expected_output": "Do not trigger this skill; hand off to h3-prompt-writing.",
+      "files": [],
+      "expectations": [
+        "route=h3-prompt-writing",
+        "No breakdown settings table or Prompt A and Prompt B"
+      ]
+    },
+    {
+      "id": "vsb-negative-zh-013",
+      "name": "plain-video-summary",
+      "type": "trigger",
+      "language": "zh",
+      "trigger_class": "negative",
+      "should_trigger": false,
+      "coverage_tags": [
+        "should-not-trigger",
+        "near-miss"
+      ],
+      "prompt": "我要用 AI 摘要一部 50 分鐘紀錄片的重點，幫我寫個提示詞。",
+      "expected_output": "不觸發本 skill，直接提供一般影片摘要提示詞。",
+      "files": [],
+      "expectations": [
+        "不套用拆鏡復刻套件",
+        "提供一般影片摘要用的提示詞"
+      ]
+    },
+    {
+      "id": "vsb-negative-mixed-014",
+      "name": "storyboard-image-generation",
+      "type": "trigger",
+      "language": "mixed",
+      "trigger_class": "negative",
+      "should_trigger": false,
+      "coverage_tags": [
+        "should-not-trigger",
+        "near-miss",
+        "overlap-neighbor"
+      ],
+      "prompt": "幫我把這個分鏡描述直接 generate 成 3x3 storyboard 圖片。",
+      "expected_output": "不觸發本 skill，交給 image-generation。",
+      "files": [],
+      "expectations": [
+        "route=image-generation",
+        "不產出拆鏡提示詞套件"
+      ]
+    }
+  ]
+}
