@@ -15,8 +15,10 @@
 
 ## 檔案結構
 
+倉庫根目錄就是 skill 本身：
+
 ```text
-video-shot-breakdown/
+video-shot-breakdown/                # 倉庫根目錄
 ├── SKILL.md                         # 入口：觸發邊界、流程、輸出契約
 ├── references/
 │   ├── input-modes.md               # 三種輸入模式、容量估算、保守預設
@@ -29,17 +31,24 @@ video-shot-breakdown/
 │   └── readiness_report.md          # 驗證紀錄
 ├── assets/evals/                    # 觸發與功能測試案例、退步門檻
 ├── policies/                        # 發布與可攜性政策
-└── skill_lifecycle.yaml             # 生命週期紀錄
+├── skill_lifecycle.yaml             # 生命週期紀錄
+└── .github/README.md                # 本說明頁（skill 根目錄不放 README.md）
 ```
 
 ## 安裝
 
-把 `video-shot-breakdown/` 整個資料夾放進你所用 agent 的 skills 目錄，或依該產品的說明打包成 zip 上傳。資料夾名稱需維持 `video-shot-breakdown`，與 `SKILL.md` 中的 `name` 一致。
+在你所用 agent 的 skills 目錄中執行：
+
+```bash
+git clone https://github.com/Openclaw-Metis/video-shot-breakdown.git
+```
+
+資料夾名稱需維持 `video-shot-breakdown`，與 `SKILL.md` 中的 `name` 一致。需要上傳 zip 的產品，依該產品的說明把整個資料夾打包上傳。
 
 ## 驗證狀態
 
 - 已通過：SkillOps Studio 的 create、revise、package、publish 本地 deterministic gate（含安全稽核）；前處理指令已在 Linux 以測試影片實測。
-- 尚未執行：以任何 host 實跑觸發率與輸出品質、以任何分析模型實跑 Prompt A 與 Prompt B；保守預設與每格輸出估算未經量測。詳見 `video-shot-breakdown/references/readiness_report.md`。
+- 尚未執行：以任何 host 實跑觸發率與輸出品質、以任何分析模型實跑 Prompt A 與 Prompt B；保守預設與每格輸出估算未經量測。詳見 `references/readiness_report.md`。
 
 ## 注意
 
